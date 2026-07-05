@@ -1,0 +1,427 @@
+1. Product Overview Product Name MS-CIT Smart Practice Portal Purpose Develop a web application using Google AI Studio Free Tier that allows students to log in using their unique Student ID, access their personal dashboard, take randomized MS-CIT objective tests from a pre-filled question database, and instantly receive their results after completing the exam. The application should work without requiring paid APIs and should use Google AI Studio Free Tier only where AI assistance is needed (such as explanations or future enhancements). The core exam engine should operate entirely from the stored database. 
+
+2. Goals The application should: Create unique Student IDs Allow secure student login Display a personalized dashboard Store MS-CIT objective questions Randomly shuffle questions every test Prevent question repetition within one test Force students to answer all questions Automatically calculate scores Display detailed results immediately after submission Save previous test history.
+3. Target Users
+
+The portal supports multiple computer courses, not just MS-CIT.
+
+Examples:
+
+MS-CIT
+Tally Prime
+Advanced Excel
+Typing
+DTP
+CCC
+Programming Courses
+Custom institute courses
+
+Students only access practice tests for the course they are enrolled in.
+
+5.1 Student Admission / Registration
+
+Admin creates a new student by filling in the following details.
+
+Student Information
+Full Name
+Mobile Number
+Email (Optional)
+Date of Birth (Optional)
+Gender (Optional)
+Address (Optional)
+Academic Details
+Course (Required)
+Batch
+Admission Date
+Course Duration
+Trainer
+
+Example:
+
+Student Name:
+Rahul Patil
+
+Course:
+MS-CIT
+
+Batch:
+Morning Batch
+
+Admission Date:
+15 Jan 2026
+
+The system automatically generates a unique Student ID.
+
+Example:
+
+MSCIT-2026-0001
+MSCIT-2026-0002
+
+Each student can be enrolled in one or more courses (future enhancement), but for the MVP, one active course per student is supported.
+
+5.3 Student Dashboard
+
+After login, students should see only the information related to their enrolled course.
+
+Example Dashboard
+
+Welcome Rahul Patil
+
+Student ID
+MSCIT-2026-0001
+
+Course
+MS-CIT
+
+Batch
+Morning Batch
+
+Trainer
+Mr. Shreyas
+
+Previous Tests
+15
+
+Highest Score
+46/50
+
+Average Score
+41/50
+
+[ Start MS-CIT Practice Test ]
+
+If the student belongs to another course such as Tally Prime, the button automatically changes to:
+
+Start Tally Prime Practice Test
+6. Course Management (New Section)
+
+The system must support multiple courses.
+
+Each course contains its own:
+
+Question Bank
+Topics
+Difficulty Levels
+Practice Tests
+Analytics
+
+Example
+
+MS-CIT
+    1,000 Questions
+
+Tally Prime
+    700 Questions
+
+Advanced Excel
+    550 Questions
+
+DTP
+    400 Questions
+
+Typing
+    Practice Modules
+
+Questions from different courses must never mix.
+
+7. Question Database
+
+Each question must belong to a specific course.
+
+Updated Question Structure
+Question ID
+
+Course ID
+
+Course Name
+
+Topic
+
+Question
+
+Option A
+
+Option B
+
+Option C
+
+Option D
+
+Correct Answer
+
+Difficulty
+
+Created Date
+
+Updated Date
+
+Example
+
+Question ID:
+MSCIT-145
+
+Course:
+MS-CIT
+
+Question:
+Which shortcut copies selected text?
+
+A Ctrl+C
+
+B Ctrl+V
+
+C Ctrl+X
+
+D Ctrl+Z
+
+Correct:
+A
+
+Another example
+
+Question ID:
+TALLY-78
+
+Course:
+Tally Prime
+
+Question:
+Which voucher records cash payments?
+
+A Sales
+
+B Purchase
+
+C Payment
+
+D Receipt
+
+Correct:
+C
+8. Start Practice Test
+
+When the student clicks Start Test, the application must first identify the student's enrolled course.
+
+Workflow
+
+Student Login
+
+↓
+
+Load Student Profile
+
+↓
+
+Identify Course
+
+↓
+
+Load Only That Course's Question Bank
+
+↓
+
+Randomly Select Questions
+
+↓
+
+Shuffle Questions
+
+↓
+
+Start Test
+
+Example
+
+Student Course:
+MS-CIT
+
+Database
+
+MS-CIT
+1000 Questions
+
+↓
+
+Randomly Select 50 Questions
+
+↓
+
+Display Test
+
+If another student belongs to Tally Prime
+
+Student Course:
+Tally Prime
+
+Database
+
+Tally Prime
+700 Questions
+
+↓
+
+Randomly Select 50 Questions
+
+↓
+
+Display Test
+
+Students must never receive questions from any other course.
+
+15. Admin Dashboard
+Course Management
+
+The administrator can:
+
+Add Course
+Edit Course
+Delete Course
+Enable/Disable Course
+Assign Trainer
+Set Course Duration
+Question Management
+
+Questions are organized course-wise.
+
+Admin can:
+
+Select Course
+View Questions
+Add Questions
+Edit Questions
+Delete Questions
+Bulk Upload Questions (CSV/Excel)
+Search by Topic
+Filter by Difficulty
+
+Example
+
+Courses
+
+MS-CIT
+(1000 Questions)
+
+Tally Prime
+(750 Questions)
+
+Advanced Excel
+(600 Questions)
+
+CCC
+(450 Questions)
+16. Updated Database Structure
+Courses Collection
+course_id
+
+course_name
+
+course_code
+
+description
+
+duration
+
+status
+
+created_at
+Students Collection
+student_id
+
+name
+
+mobile
+
+email
+
+course_id
+
+course_name
+
+batch
+
+trainer
+
+password
+
+created_at
+Questions Collection
+question_id
+
+course_id
+
+course_name
+
+topic
+
+question
+
+option_a
+
+option_b
+
+option_c
+
+option_d
+
+correct_answer
+
+difficulty
+
+created_at
+Test Attempts
+attempt_id
+
+student_id
+
+course_id
+
+course_name
+
+score
+
+percentage
+
+correct
+
+wrong
+
+date
+
+duration
+17. Randomization Logic
+
+The test engine must only use questions from the student's enrolled course.
+
+Algorithm
+
+1. Student logs in.
+
+2. Read student's course_id.
+
+3. Fetch all questions where course_id matches.
+
+4. Shuffle questions.
+
+5. Select required number of unique questions.
+
+6. Shuffle answer options (optional).
+
+7. Display questions.
+
+8. Save responses.
+
+9. Calculate result.
+
+10. Store attempt under the student's course.
+21. Success Criteria (Updated)
+
+The application will be considered successful when:
+
+Students are assigned a course during admission.
+Every student can log in using their unique Student ID.
+The dashboard displays the student's enrolled course.
+The exam engine loads questions only from the student's assigned course.
+No questions from other courses are displayed.
+Randomized, non-repeating questions are generated for every attempt.
+Results are calculated instantly and stored.
+Administrators can manage multiple courses, students, and course-specific question banks from a single dashboard.
