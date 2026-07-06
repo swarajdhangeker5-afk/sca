@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
+import { clearToken } from "@/lib/auth-token";
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
@@ -14,6 +15,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   const logoutMutation = useLogout({
     mutation: {
       onSuccess: () => {
+        clearToken();
         toast({ title: "Logged out successfully" });
         setLocation("/login");
       },

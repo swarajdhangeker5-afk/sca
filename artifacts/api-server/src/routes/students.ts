@@ -3,7 +3,7 @@ import { eq, sql, ilike, and, desc } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { db, studentsTable, coursesTable, testAttemptsTable } from "@workspace/db";
 import { CreateStudentBody, UpdateStudentBody } from "@workspace/api-zod";
-import { requireAdmin } from "../middlewares/requireAuth";
+import { requireAdmin, requireAnyAuth } from "../middlewares/requireAuth";
 
 const router: IRouter = Router();
 
@@ -144,13 +144,16 @@ router.delete("/students/:id", requireAdmin, async (req, res): Promise<void> => 
 });
 
 // Students may only fetch their own stats; admins may fetch any student's stats.
-router.get("/students/:id/stats", async (req, res): Promise<void> => {
+router.get("/students/:id/stats", requireAnyAuth, async (req, res): Promise<void> => {
   const raw = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const id = parseInt(raw, 10);
   if (isNaN(id)) { res.status(400).json({ error: "Invalid ID" }); return; }
 
-  const isAdmin = req.session.role === "admin";
-  const isOwnRecord = req.session.role === "student" && req.session.studentDbId === id;
+  const jwt = (req as any).jwtPayload as { role?: string; studentDbId?: number } | undefined;
+  const role = jwt?.role ?? req.session.role;
+  const studentDbId = jwt?.studentDbId ?? req.session.studentDbId;
+  const isAdmin = role === "admin";
+  const isOwnRecord = role === "student" && studentDbId === id;
   if (!isAdmin && !isOwnRecord) {
     res.status(403).json({ error: "Forbidden" });
     return;

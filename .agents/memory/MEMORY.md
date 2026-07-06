@@ -1,0 +1,1 @@
+- [Replit proxy JWT auth](replit-proxy-jwt.md) — session cookies don't survive Replit's path-based proxy; JWT Bearer tokens via localStorage are required for auth to work.

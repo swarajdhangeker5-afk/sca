@@ -11,6 +11,7 @@ import {
   getGetMeQueryKey
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { storeToken } from "@/lib/auth-token";
 
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -74,7 +75,9 @@ export default function Login() {
     mutation: {
       onSuccess: (data) => {
         toast({ title: "Login successful" });
-        queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
+        const token = (data as any).token as string | undefined;
+        if (token) storeToken(token);
+        queryClient.setQueryData(getGetMeQueryKey(), data.user);
         setLocation("/dashboard");
       },
       onError: (error) => {
@@ -91,7 +94,9 @@ export default function Login() {
     mutation: {
       onSuccess: (data) => {
         toast({ title: "Login successful" });
-        queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
+        const token = (data as any).token as string | undefined;
+        if (token) storeToken(token);
+        queryClient.setQueryData(getGetMeQueryKey(), data.user);
         setLocation("/admin");
       },
       onError: (error) => {

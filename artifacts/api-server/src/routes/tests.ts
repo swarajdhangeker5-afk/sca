@@ -1,8 +1,22 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request } from "express";
 import { eq, and, desc } from "drizzle-orm";
 import { db, questionsTable, testAttemptsTable, coursesTable } from "@workspace/db";
 import { StartTestBody, SubmitTestBody } from "@workspace/api-zod";
 import { requireStudent } from "../middlewares/requireAuth";
+import type { JwtPayload } from "../lib/jwt";
+
+/** Read student identity from JWT payload (set by requireStudent) or session fallback.
+ *  Throws an error response if required fields are missing — call only inside requireStudent-guarded routes. */
+function getStudentCtx(req: Request & { res?: import("express").Response }): { studentDbId: number; courseId: number; courseName: string } {
+  const jwt = (req as any).jwtPayload as JwtPayload | undefined;
+  const studentDbId = jwt?.studentDbId ?? req.session.studentDbId;
+  const courseId = jwt?.courseId ?? req.session.courseId;
+  const courseName = jwt?.courseName ?? req.session.courseName ?? "";
+  if (!studentDbId || !courseId) {
+    throw new Error("Incomplete student token payload");
+  }
+  return { studentDbId, courseId, courseName };
+}
 
 const router: IRouter = Router();
 
@@ -19,9 +33,9 @@ router.post("/tests/start", requireStudent, async (req, res): Promise<void> => {
   const parsed = StartTestBody.safeParse(req.body);
   const questionCount = (parsed.success && parsed.data.questionCount) ? parsed.data.questionCount : 50;
 
-  const studentId = req.session.studentDbId!;
-  const courseId = req.session.courseId!;
-  const courseName = req.session.courseName!;
+  let studentCtx: ReturnType<typeof getStudentCtx>;
+  try { studentCtx = getStudentCtx(req); } catch { res.status(401).json({ error: "Incomplete session" }); return; }
+  const { studentDbId: studentId, courseId, courseName } = studentCtx;
 
   // Fetch all questions for the course
   const allQuestions = await db
@@ -85,7 +99,7 @@ router.post("/tests/:attemptId/submit", requireStudent, async (req, res): Promis
   const [attempt] = await db
     .select()
     .from(testAttemptsTable)
-    .where(and(eq(testAttemptsTable.id, attemptId), eq(testAttemptsTable.studentId, req.session.studentDbId!)))
+    .where(and(eq(testAttemptsTable.id, attemptId), eq(testAttemptsTable.studentId, getStudentCtx(req).studentDbId)))
     .limit(1);
 
   if (!attempt) { res.status(404).json({ error: "Test attempt not found" }); return; }
@@ -174,7 +188,7 @@ router.get("/tests/history", requireStudent, async (req, res): Promise<void> => 
   const attempts = await db
     .select()
     .from(testAttemptsTable)
-    .where(and(eq(testAttemptsTable.studentId, req.session.studentDbId!), eq(testAttemptsTable.status, "completed")))
+    .where(and(eq(testAttemptsTable.studentId, getStudentCtx(req).studentDbId), eq(testAttemptsTable.status, "completed")))
     .orderBy(desc(testAttemptsTable.completedAt))
     .limit(limit)
     .offset(offset);
@@ -206,7 +220,7 @@ router.get("/tests/:attemptId", requireStudent, async (req, res): Promise<void> 
   const [attempt] = await db
     .select()
     .from(testAttemptsTable)
-    .where(and(eq(testAttemptsTable.id, attemptId), eq(testAttemptsTable.studentId, req.session.studentDbId!)))
+    .where(and(eq(testAttemptsTable.id, attemptId), eq(testAttemptsTable.studentId, getStudentCtx(req).studentDbId)))
     .limit(1);
 
   if (!attempt || attempt.status !== "completed") {
