@@ -123,8 +123,8 @@ export default function Login() {
           <Monitor className="h-10 w-10 text-accent" />
         </div>
         <h1 className="text-3xl font-bold text-primary tracking-tight mb-2">Smart Practice Portal</h1>
-        <p className="text-muted-foreground max-w-sm">
-          Official examination practice platform. Login to access your enrolled courses and test series.
+        <p className="text-muted-foreground max-w-sm text-[24px] font-extrabold">
+          MADE BY SWARAJ DHANGEKER
         </p>
       </div>
 
