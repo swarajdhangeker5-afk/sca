@@ -1,23 +1,35 @@
 import { Link, useLocation } from "wouter";
 import { BookOpen, Users, HelpCircle, LogOut, LayoutDashboard, Monitor } from "lucide-react";
-import { useGetMe, useLogout } from "@workspace/api-client-react";
+import { useGetMe, useLogout, getGetMeQueryKey } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
 import { clearToken } from "@/lib/auth-token";
+import { useQueryClient } from "@tanstack/react-query";
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
   const { data: user, isLoading } = useGetMe();
   const { toast } = useToast();
-  
+  const queryClient = useQueryClient();
+
+  const doLogout = () => {
+    clearToken();
+    queryClient.setQueryData(getGetMeQueryKey(), null);
+    queryClient.clear();
+    setLocation("/login");
+  };
+
   const logoutMutation = useLogout({
     mutation: {
       onSuccess: () => {
-        clearToken();
         toast({ title: "Logged out successfully" });
-        setLocation("/login");
+        doLogout();
+      },
+      onError: () => {
+        // Server call failed but we can still log out on the client
+        doLogout();
       },
     }
   });
